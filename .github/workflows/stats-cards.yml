@@ -1,4 +1,4 @@
-name: Update GitHub stats cards
+name: Update contribution streak card
 
 on:
   push:
@@ -22,14 +22,6 @@ jobs:
     steps:
       - name: Prepare output directory
         run: mkdir -p dist
-      - name: Generate GitHub stats
-        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
-        with:
-          card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&theme=default
-          path: dist/github-stats.svg
-          token: ${{ github.token }}
-          fail_on_error: 'true'
       - name: Generate contribution streak
         uses: DenverCoder1/github-readme-streak-stats@125aaaf200620410446ebfa51897fca3607e04fd # v1.8.2
         with:
@@ -51,10 +43,9 @@ jobs:
           else
             git checkout --orphan output
           fi
-          cp "$GITHUB_WORKSPACE/dist/github-stats.svg" .
           cp "$GITHUB_WORKSPACE/dist/streak.svg" .
-          git add github-stats.svg streak.svg
+          git add streak.svg
           if ! git diff --cached --quiet; then
-            git commit -m 'Update GitHub stats cards'
+            git commit -m 'Update contribution streak card'
             git push origin HEAD:output
           fi
