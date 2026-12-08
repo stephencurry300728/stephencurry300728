@@ -18,7 +18,6 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - name: Generate contribution animation
         uses: Platane/snk@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
         with:
@@ -31,7 +30,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "users/${GITHUB_REPOSITORY_OWNER}" > "$RUNNER_TEMP/profile.json"
-          python scripts/profile_stats.py "$RUNNER_TEMP/profile.json" dist/profile-stats.svg
+          gh api "repos/${GITHUB_REPOSITORY}/contents/scripts/profile_stats.py?ref=${GITHUB_SHA}" --jq .content | base64 --decode > "$RUNNER_TEMP/profile_stats.py"
+          python "$RUNNER_TEMP/profile_stats.py" "$RUNNER_TEMP/profile.json" "$RUNNER_TEMP/profile-stats.svg"
       - name: Publish generated images to output branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,8 +49,10 @@ jobs:
             git checkout --orphan output
           fi
           cp "$GITHUB_WORKSPACE"/dist/*.svg .
+          cp "$RUNNER_TEMP/profile-stats.svg" .
           git add github-snake.svg github-snake-dark.svg profile-stats.svg
           if ! git diff --cached --quiet; then
             git commit -m 'Update profile visuals'
             git push origin HEAD:output
           fi
+
