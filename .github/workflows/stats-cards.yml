@@ -1,0 +1,60 @@
+name: Update GitHub stats cards
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stats-cards.yml'
+  schedule:
+    - cron: '41 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-stats-cards
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare output directory
+        run: mkdir -p dist
+      - name: Generate GitHub stats
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&theme=default
+          path: dist/github-stats.svg
+          token: ${{ github.token }}
+          fail_on_error: 'true'
+      - name: Generate contribution streak
+        uses: DenverCoder1/github-readme-streak-stats@125aaaf200620410446ebfa51897fca3607e04fd # v1.8.2
+        with:
+          options: user=${{ github.repository_owner }}&theme=default
+          path: dist/streak.svg
+      - name: Publish generated cards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/stats-output"
+          cd "$RUNNER_TEMP/stats-output"
+          git init
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads origin output > /dev/null; then
+            git fetch origin output
+            git checkout -B output FETCH_HEAD
+          else
+            git checkout --orphan output
+          fi
+          cp "$GITHUB_WORKSPACE/dist/github-stats.svg" .
+          cp "$GITHUB_WORKSPACE/dist/streak.svg" .
+          git add github-stats.svg streak.svg
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update GitHub stats cards'
+            git push origin HEAD:output
+          fi
