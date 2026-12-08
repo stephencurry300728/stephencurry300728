@@ -1,4 +1,4 @@
-name: Update profile visuals
+name: Update language card
 
 on:
   push:
@@ -11,33 +11,34 @@ permissions:
   contents: write
 
 concurrency:
-  group: profile-visuals
+  group: language-card
   cancel-in-progress: false
 
 jobs:
   generate:
     runs-on: ubuntu-latest
+    env:
+      PRIVATE_STATS_TOKEN: ${{ secrets.LANGUAGE_STATS_TOKEN }}
     steps:
-      - name: Generate contribution animation
-        uses: Platane/snk@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
+      - name: Explain missing private repository access
+        if: env.PRIVATE_STATS_TOKEN == ''
+        run: echo '::warning::Add LANGUAGE_STATS_TOKEN to update the card with private repositories. The existing card is preserved.'
+      - name: Generate classic language card
+        if: env.PRIVATE_STATS_TOKEN != ''
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
         with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/github-snake.svg?color_snake=%237558e8&color_dots=%23ebedf0,%23b8d8fa,%2389b3f1,%238c83e8,%23cb75c8
-            dist/github-snake-dark.svg?palette=github-dark&color_snake=%23f09aca&color_dots=%23161b22,%2330436a,%23535bb2,%238973dc,%23d779c3
-      - name: Generate public profile statistics
+          card: top-langs
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=6
+          path: dist/top-langs.svg
+          token: ${{ secrets.LANGUAGE_STATS_TOKEN }}
+          fail_on_error: 'true'
+      - name: Publish card
+        if: env.PRIVATE_STATS_TOKEN != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "users/${GITHUB_REPOSITORY_OWNER}" > "$RUNNER_TEMP/profile.json"
-          gh api "repos/${GITHUB_REPOSITORY}/contents/scripts/profile_stats.py?ref=${GITHUB_SHA}" --jq .content | base64 --decode > "$RUNNER_TEMP/profile_stats.py"
-          python "$RUNNER_TEMP/profile_stats.py" "$RUNNER_TEMP/profile.json" "$RUNNER_TEMP/profile-stats.svg"
-      - name: Publish generated images to output branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/profile-output"
-          cd "$RUNNER_TEMP/profile-output"
+          mkdir -p "$RUNNER_TEMP/language-output"
+          cd "$RUNNER_TEMP/language-output"
           git init
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -48,11 +49,9 @@ jobs:
           else
             git checkout --orphan output
           fi
-          cp "$GITHUB_WORKSPACE"/dist/*.svg .
-          cp "$RUNNER_TEMP/profile-stats.svg" .
-          git add github-snake.svg github-snake-dark.svg profile-stats.svg
+          cp "$GITHUB_WORKSPACE/dist/top-langs.svg" .
+          git add top-langs.svg
           if ! git diff --cached --quiet; then
-            git commit -m 'Update profile visuals'
+            git commit -m 'Update language card'
             git push origin HEAD:output
           fi
-
