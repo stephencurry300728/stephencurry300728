@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="270" viewBox="0 0 1000 270" role="img" aria-labelledby="title desc">
+  <title id="title">Hello, I'm Zhanwang</title>
+  <desc id="desc">Machine learning, digital spaces, and creative ideas</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#283b9f"/><stop offset=".52" stop-color="#7655d9"/><stop offset="1" stop-color="#d05db2"/></linearGradient>
+    <linearGradient id="line" x1="0" x2="1"><stop stop-color="#78e6ef"/><stop offset="1" stop-color="#ffc0e7"/></linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#fff" opacity=".17"/></pattern>
+  </defs>
+  <rect width="1000" height="270" rx="26" fill="url(#bg)"/>
+  <rect width="1000" height="270" rx="26" fill="url(#dots)"/>
+  <circle cx="877" cy="37" r="145" fill="#90e6fb" opacity=".11"/>
+  <circle cx="930" cy="246" r="108" fill="#ffc0e7" opacity=".16"/>
+  <path d="M0 222 C170 162 248 282 422 223 S720 187 1000 242 V270 H0Z" fill="#181f6a" opacity=".18"/>
+  <text x="54" y="58" fill="#c9faff" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="4">HELLO, WORLD  ✦</text>
+  <text x="50" y="132" fill="#fff" font-family="Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-1">I'm Zhanwang.</text>
+  <path d="M54 153 H224" stroke="url(#line)" stroke-width="5" stroke-linecap="round"/>
+  <text x="54" y="192" fill="#f2ecff" font-family="Arial, sans-serif" font-size="19" letter-spacing=".6">MACHINE LEARNING  /  DIGITAL SPACES  /  IDEAS</text>
+  <g transform="translate(774 76)" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9">
+    <circle cx="76" cy="60" r="61" opacity=".36"/><ellipse cx="76" cy="60" rx="89" ry="32" transform="rotate(-28 76 60)" opacity=".75"/>
+    <circle cx="76" cy="60" r="25" fill="#92eff7" fill-opacity=".32"/><circle cx="147" cy="21" r="8" fill="#ffd0ea"/><circle cx="13" cy="99" r="6" fill="#9ef6f6"/>
+    <path d="M13 5v20M3 15h20M154 100v18M145 109h18" stroke-linecap="round"/>
+  </g>
+</svg>
